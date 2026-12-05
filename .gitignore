@@ -6,5 +6,6 @@ output/_check.php
 output/__pycache__/
 __pycache__/
 *.pyc
+*.class
 *.log
 .DS_Store
