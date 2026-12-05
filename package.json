@@ -1,0 +1,46 @@
+{
+  "name": "@joanjuone/indonesia-regions",
+  "version": "0.1.0",
+  "description": "Indonesian provinces and regencies from the official Kemendagri code list (Kepmendagri), as JSON, with generators for other languages.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./data": "./data/regions.json"
+  },
+  "files": [
+    "dist",
+    "data/regions.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsup",
+    "generate": "node scripts/generate.mjs .",
+    "check": "npm run typecheck && npm test && npm run build && npm run generate && node scripts/verify-package.mjs && node scripts/verify-output.mjs ."
+  },
+  "keywords": [
+    "indonesia",
+    "regions",
+    "provinces",
+    "kabupaten",
+    "kota",
+    "kode-wilayah",
+    "bps",
+    "kemendagri"
+  ],
+  "devDependencies": {
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

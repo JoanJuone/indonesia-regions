@@ -1,0 +1,10 @@
+node_modules/
+dist/
+output/_go/
+output/_java/
+output/_check.php
+output/__pycache__/
+__pycache__/
+*.pyc
+*.log
+.DS_Store

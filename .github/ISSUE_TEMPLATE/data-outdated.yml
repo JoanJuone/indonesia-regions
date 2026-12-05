@@ -1,0 +1,35 @@
+name: Data is out of date
+description: Data wilayah tidak sesuai kode Kemendagri terbaru
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih sudah melaporkan. Data di repo ini diambil dari Kepmendagri
+        terbaru. Sertakan tautan resmi bila ada.
+  - type: input
+    id: source
+    attributes:
+      label: Sumber resmi
+      description: Tautan ke dokumen Kemendagri, BPS, atau SKB yang mendasari perubahan
+      placeholder: https://...
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: Apa yang salah
+      description: Kode wilayah, nama saat ini, dan nama yang seharusnya
+      placeholder: |
+        Kode: 94
+        Sekarang: Papua
+        Seharusnya: ...
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Tambahan
+      description: Kabupaten/kota yang ikut berubah, bila ada
+    validations:
+      required: false
