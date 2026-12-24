@@ -1,42 +1,95 @@
 {
   "name": "@joanjuone/indonesia-regions",
-  "version": "0.1.0",
-  "description": "Indonesian provinces and regencies from the official Kemendagri code list (Kepmendagri), as JSON, with generators for other languages.",
+  "version": "0.2.0",
+  "description": "Indonesian provinces, regencies and districts from the official Kemendagri code list (Kepmendagri), with lookup helpers and ready-made files for other languages.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JoanJuone/indonesia-regions.git"
+  },
+  "homepage": "https://github.com/JoanJuone/indonesia-regions#readme",
+  "bugs": {
+    "url": "https://github.com/JoanJuone/indonesia-regions/issues"
+  },
   "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
-    "./data": "./data/regions.json"
+    "./districts": {
+      "import": {
+        "types": "./dist/districts.d.ts",
+        "default": "./dist/districts.js"
+      },
+      "require": {
+        "types": "./dist/districts.d.cts",
+        "default": "./dist/districts.cjs"
+      }
+    },
+    "./data": "./data/regions.json",
+    "./data/districts": "./data/districts.json",
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "districts": [
+        "./dist/districts.d.cts"
+      ],
+      "data": [
+        "./data/regions.json"
+      ],
+      "data/districts": [
+        "./data/districts.json"
+      ]
+    }
   },
   "files": [
     "dist",
     "data/regions.json",
+    "data/districts.json",
     "README.md",
+    "README.id.md",
+    "CHANGELOG.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsup",
+    "extract": "node scripts/extract.mjs .",
     "generate": "node scripts/generate.mjs .",
-    "check": "npm run typecheck && npm test && npm run build && npm run generate && node scripts/verify-package.mjs && node scripts/verify-output.mjs ."
+    "check": "npm run typecheck && npm test && npm run build && npm run generate && node scripts/verify-package.mjs && node scripts/verify-output.mjs .",
+    "prepublishOnly": "npm run check"
   },
   "keywords": [
     "indonesia",
     "regions",
     "provinces",
+    "regencies",
+    "districts",
+    "provinsi",
     "kabupaten",
     "kota",
+    "kecamatan",
     "kode-wilayah",
-    "bps",
     "kemendagri"
   ],
   "devDependencies": {
