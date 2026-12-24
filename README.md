@@ -115,3 +115,5 @@ belum disertakan karena ukurannya besar dan jarang dibutuhkan aplikasi.
 
 MIT. Data berasal dari dokumen pemerintah yang dipublikasikan untuk umum; kode
 generator dan pembungkusnya berlisensi MIT.
+
+Data source notice: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
