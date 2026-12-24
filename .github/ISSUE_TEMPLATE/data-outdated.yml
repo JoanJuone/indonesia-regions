@@ -1,6 +1,6 @@
 name: Data is out of date
 description: Data wilayah tidak sesuai kode Kemendagri terbaru
-labels: ["data"]
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
@@ -11,7 +11,7 @@ body:
     id: source
     attributes:
       label: Sumber resmi
-      description: Tautan ke dokumen Kemendagri, BPS, atau SKB yang mendasari perubahan
+      description: Tautan ke Kepmendagri atau undang-undang yang mendasari perubahan
       placeholder: https://...
     validations:
       required: true
@@ -21,7 +21,7 @@ body:
       label: Apa yang salah
       description: Kode wilayah, nama saat ini, dan nama yang seharusnya
       placeholder: |
-        Kode: 94
+        Kode: 91
         Sekarang: Papua
         Seharusnya: ...
     validations:
@@ -30,6 +30,6 @@ body:
     id: extra
     attributes:
       label: Tambahan
-      description: Kabupaten/kota yang ikut berubah, bila ada
+      description: Kabupaten/kota atau kecamatan yang ikut berubah, bila ada
     validations:
       required: false
