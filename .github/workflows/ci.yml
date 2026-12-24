@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [18, 20, 22]
+        node: [18, 20, 22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,8 +25,9 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - run: npm run generate
-      - run: git diff --exit-code output || (echo "output/ tidak sinkron dengan data/regions.json; jalankan npm run generate" && exit 1)
+      - run: node scripts/verify-package.mjs
+      - run: npm run extract && npm run generate
+      - run: git diff --exit-code data output || (echo "data/ atau output/ tidak sinkron; jalankan npm run extract && npm run generate" && exit 1)
 
   output-languages:
     runs-on: ubuntu-latest
@@ -41,12 +42,12 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.21'
-      - run: npm ci
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: dart-lang/setup-dart@v1
+      - run: sudo apt-get update && sudo apt-get install -y php-cli ruby sqlite3
       - run: npm run generate
-      - name: Check generated files parse in PHP, Python, Ruby, Go
-        run: |
-          sudo apt-get update && sudo apt-get install -y php-cli ruby
-          python -c "import sys; sys.path.insert(0,'output'); import regions; assert len(regions.PROVINCES)==38; assert len(regions.REGENCIES)==514"
-          ruby -e "require './output/regions.rb'; raise unless PROVINCES.size==38 && REGENCIES.size==514"
-          php -r '$r = require "output/regions.php"; if (count($r["provinces"]) !== 38 || count($r["regencies"]) !== 514) exit(1);'
-          mkdir -p /tmp/gochk && cp output/regions.go /tmp/gochk/ && cd /tmp/gochk && printf 'module regions\n\ngo 1.21\n' > go.mod && go build ./...
+      - name: Load every generated file in its own language
+        run: node scripts/verify-output.mjs . --strict

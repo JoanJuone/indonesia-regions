@@ -1,0 +1,22 @@
+name: Upstream data
+
+# Gagal bila data sumber sudah berbeda dari data di repo ini, supaya pemelihara mendapat kabar.
+on:
+  schedule:
+    - cron: '17 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: curl -fsSL --retry 3 -o data/raw/wilayah-kemendagri.sql https://raw.githubusercontent.com/cahyadsn/wilayah/master/db/wilayah.sql
+      - run: npm run extract
+      - run: git diff --exit-code --stat -p data/regions.json data/districts.json || (echo "Data sumber berubah. Langkah pembaruan ada di CONTRIBUTING.md" && exit 1)
