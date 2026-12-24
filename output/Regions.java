@@ -210,7 +210,7 @@ public final class Regions {
     REGENCIES.put("2172", new Regency("Kota Tanjung Pinang", "21", "kota"));
     REGENCIES.put("3101", new Regency("Kabupaten Administrasi Kepulauan Seribu", "31", "kabupaten"));
     REGENCIES.put("3171", new Regency("Kota Administrasi Jakarta Pusat", "31", "kota"));
-    REGENCIES.put("3172", new Regency("Kota Administrasi Jakarta Utara ", "31", "kota"));
+    REGENCIES.put("3172", new Regency("Kota Administrasi Jakarta Utara", "31", "kota"));
     REGENCIES.put("3173", new Regency("Kota Administrasi Jakarta Barat", "31", "kota"));
     REGENCIES.put("3174", new Regency("Kota Administrasi Jakarta Selatan", "31", "kota"));
     REGENCIES.put("3175", new Regency("Kota Administrasi Jakarta Timur", "31", "kota"));

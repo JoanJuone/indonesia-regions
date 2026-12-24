@@ -206,7 +206,7 @@ const Map<String, Regency> regencies = {
   '2172': Regency("Kota Tanjung Pinang", '21', 'kota'),
   '3101': Regency("Kabupaten Administrasi Kepulauan Seribu", '31', 'kabupaten'),
   '3171': Regency("Kota Administrasi Jakarta Pusat", '31', 'kota'),
-  '3172': Regency("Kota Administrasi Jakarta Utara ", '31', 'kota'),
+  '3172': Regency("Kota Administrasi Jakarta Utara", '31', 'kota'),
   '3173': Regency("Kota Administrasi Jakarta Barat", '31', 'kota'),
   '3174': Regency("Kota Administrasi Jakarta Selatan", '31', 'kota'),
   '3175': Regency("Kota Administrasi Jakarta Timur", '31', 'kota'),

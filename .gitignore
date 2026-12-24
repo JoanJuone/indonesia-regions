@@ -2,6 +2,7 @@ node_modules/
 dist/
 output/_go/
 output/_java/
+output/_dart/
 output/_check.php
 output/__pycache__/
 __pycache__/

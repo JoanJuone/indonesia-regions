@@ -5,6 +5,7 @@ import { join } from 'node:path';
 const root = process.argv[2];
 if (!root) throw new Error('pakai: node scripts/generate.mjs <folder-repo>');
 const data = JSON.parse(readFileSync(join(root, 'data/regions.json'), 'utf8'));
+const districts = JSON.parse(readFileSync(join(root, 'data/districts.json'), 'utf8'));
 const outDir = join(root, 'output');
 mkdirSync(outDir, { recursive: true });
 
@@ -70,4 +71,14 @@ const sqlBody = data.provinces.map((p) => `INSERT INTO provinces (code, name) VA
   + data.regencies.map((r) => `INSERT INTO regencies (code, province_code, name, type) VALUES ('${r.code}', '${r.provinceCode}', '${r.name.replace(/'/g, "''")}', '${r.type}');`).join('\n') + '\n';
 writeFileSync(join(outDir, 'regions.sql'), `${sqlHeader}${sqlBody}`);
 
-console.log('output:', ['regions.min.json', 'regions.php', 'regions.py', 'regions.rb', 'regions.go', 'Regions.java', 'regions.dart', 'regions.sql'].join(', '));
+// ---------- Kecamatan: JSON, CSV, SQL ----------
+writeFileSync(join(outDir, 'districts.min.json'), JSON.stringify({ source: meta, districts }));
+
+const csv = (s) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+writeFileSync(join(outDir, 'districts.csv'), `code,regency_code,name\n${districts.map((d) => `${d.code},${d.regencyCode},${csv(d.name)}`).join('\n')}\n`);
+
+const sqlDistrictHeader = `-- Generated from data/districts.json. Do not edit by hand.\n-- Source: ${meta.name} (${meta.upstream})\n-- Load regions.sql first.\n\nCREATE TABLE IF NOT EXISTS districts (\n  code CHAR(6) PRIMARY KEY,\n  regency_code CHAR(4) NOT NULL REFERENCES regencies(code),\n  name VARCHAR(96) NOT NULL\n);\n\n`;
+writeFileSync(join(outDir, 'districts.sql'), sqlDistrictHeader
+  + districts.map((d) => `INSERT INTO districts (code, regency_code, name) VALUES ('${d.code}', '${d.regencyCode}', '${d.name.replace(/'/g, "''")}');`).join('\n') + '\n');
+
+console.log('output:', ['regions.min.json', 'regions.php', 'regions.py', 'regions.rb', 'regions.go', 'Regions.java', 'regions.dart', 'regions.sql', 'districts.min.json', 'districts.csv', 'districts.sql'].join(', '));

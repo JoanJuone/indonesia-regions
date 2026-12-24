@@ -206,7 +206,7 @@ REGENCIES = {
     '2172': ("Kota Tanjung Pinang", '21', 'kota'),
     '3101': ("Kabupaten Administrasi Kepulauan Seribu", '31', 'kabupaten'),
     '3171': ("Kota Administrasi Jakarta Pusat", '31', 'kota'),
-    '3172': ("Kota Administrasi Jakarta Utara ", '31', 'kota'),
+    '3172': ("Kota Administrasi Jakarta Utara", '31', 'kota'),
     '3173': ("Kota Administrasi Jakarta Barat", '31', 'kota'),
     '3174': ("Kota Administrasi Jakarta Selatan", '31', 'kota'),
     '3175': ("Kota Administrasi Jakarta Timur", '31', 'kota'),

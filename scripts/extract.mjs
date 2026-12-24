@@ -1,47 +1,54 @@
-// Ekstrak data wilayah dari SQL Kepmendagri menjadi regions.json
-// Kode: 2 digit provinsi, 4 digit kab/kota, 7 digit kecamatan, 10 digit desa.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+// Ekstrak data wilayah dari SQL Kepmendagri menjadi regions.json dan districts.json
+// Kode: 2 digit provinsi, 4 digit kab/kota, 6 digit kecamatan, 10 digit desa/kelurahan.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const root = process.argv[2];
-if (!root) throw new Error('pakai: node extract.mjs <folder-repo>');
+if (!root) throw new Error('pakai: node scripts/extract.mjs <folder-repo> [tanggal-unduh YYYY-MM-DD]');
 const sql = readFileSync(join(root, 'data/raw/wilayah-kemendagri.sql'), 'utf8');
 
-// baris: ('11','ACEH'), atau ('11.01','KABUPATEN ...')
-const re = /\('(\d{2}(?:\.\d{2})?(?:\.\d{2})?(?:\.\d{3})?)','((?:[^'\\]|\\.)*)'\)/g;
-const rows = [];
-let m;
-while ((m = re.exec(sql)) !== null) {
-  rows.push({ code: m[1], name: m[2].replace(/\\'/g, "'").replace(/\\\\/g, '\\') });
-}
+const decree = /Kepmendagri No ([\d.-]+) Tahun (\d{4})/.exec(sql);
+if (!decree) throw new Error('nomor Kepmendagri tidak ditemukan di kepala berkas SQL');
 
-const provinces = new Map();
+// baris: ('11','Aceh') atau ('11.01','Kabupaten ...'); kutip di dalam nama ditulis '' atau \'
+const re = /\('(\d{2}(?:\.\d{2}){0,2})','((?:[^'\\]|\\.|'')*)'\)/g;
+const provinces = [];
 const regencies = [];
-for (const r of rows) {
-  const parts = r.code.split('.');
-  if (parts.length === 1) provinces.set(parts[0], { code: parts[0], name: r.name });
-  else if (parts.length === 2) {
+const districts = [];
+for (const [, dotted, raw] of sql.matchAll(re)) {
+  const code = dotted.replaceAll('.', '');
+  const name = raw.replace(/\\(.)|''/g, (_, c) => c ?? "'").replace(/\s+/g, ' ').trim();
+  if (code.length === 2) provinces.push({ code, name });
+  else if (code.length === 4) {
     regencies.push({
-      code: parts[0] + parts[1],
-      provinceCode: parts[0],
-      name: r.name,
-      type: /^KOTA/i.test(r.name) ? 'kota' : 'kabupaten',
+      code,
+      provinceCode: code.slice(0, 2),
+      name,
+      type: /^kota /i.test(name) ? 'kota' : 'kabupaten',
     });
-  }
+  } else districts.push({ code, regencyCode: code.slice(0, 4), name });
 }
+const byCode = (a, b) => (a.code < b.code ? -1 : 1);
+for (const rows of [provinces, regencies, districts]) rows.sort(byCode);
+
+// Tanpa tanggal baru, tanggal lama dipertahankan supaya hasilnya sama setiap kali dijalankan.
+const target = join(root, 'data/regions.json');
+const previous = existsSync(target) ? JSON.parse(readFileSync(target, 'utf8')).source.retrievedAt : undefined;
+const retrievedAt = process.argv[3] ?? previous;
+if (!/^\d{4}-\d{2}-\d{2}$/.test(retrievedAt ?? '')) throw new Error('sebutkan tanggal unduh, mis. 2026-12-24');
 
 const out = {
   source: {
-    name: 'Kepmendagri No 300.2.2-2138 Tahun 2025 (Kode Wilayah)',
+    name: `Kepmendagri No ${decree[1]} Tahun ${decree[2]} (Kode Wilayah)`,
     upstream: 'https://github.com/cahyadsn/wilayah',
     license: 'MIT',
-    retrievedAt: new Date().toISOString().slice(0, 10),
+    retrievedAt,
   },
-  counts: { provinces: provinces.size, regencies: regencies.length },
-  provinces: [...provinces.values()].sort((a, b) => a.code.localeCompare(b.code)),
-  regencies: regencies.sort((a, b) => a.code.localeCompare(b.code)),
+  counts: { provinces: provinces.length, regencies: regencies.length },
+  provinces,
+  regencies,
 };
-
-mkdirSync(join(root, 'data'), { recursive: true });
-writeFileSync(join(root, 'data/regions.json'), JSON.stringify(out, null, 2) + '\n', 'utf8');
-console.log(`provinsi=${out.counts.provinces} kabupaten/kota=${out.counts.regencies}`);
+writeFileSync(target, JSON.stringify(out, null, 2) + '\n');
+// Satu baris per kecamatan: tetap ringkas, tetapi perubahan data mudah dibaca.
+writeFileSync(join(root, 'data/districts.json'), `[\n${districts.map((d) => JSON.stringify(d)).join(',\n')}\n]\n`);
+console.log(`provinsi=${provinces.length} kabupaten/kota=${regencies.length} kecamatan=${districts.length}`);

@@ -1,18 +1,23 @@
 // Cek keluaran generator: valid secara sintaks dan jumlahnya sama dengan data sumber.
 // Bahasa yang tidak terpasang di mesin ini dilewati (SKIP), bukan dianggap gagal.
+// Dengan --strict (dipakai di CI), SKIP dihitung gagal.
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const root = process.argv[2];
-if (!root) throw new Error('pakai: node scripts/verify-output.mjs <folder-repo>');
+if (!root) throw new Error('pakai: node scripts/verify-output.mjs <folder-repo> [--strict]');
+const strict = process.argv.includes('--strict');
 const data = JSON.parse(readFileSync(join(root, 'data/regions.json'), 'utf8'));
 const out = join(root, 'output');
+const districts = JSON.parse(readFileSync(join(root, 'data/districts.json'), 'utf8'));
 const expectProv = data.provinces.length;
 const expectReg = data.regencies.length;
 const results = [];
 
 const phpExe = process.env.PHP_EXE || 'php';
+const dartExe = process.env.DART_EXE || 'dart';
+const sqliteExe = process.env.SQLITE_EXE || 'sqlite3';
 const goExe = process.env.GO_EXE || 'go';
 const javaHome = process.env.JAVA_HOME || '';
 const javacExe = javaHome ? join(javaHome, 'bin', process.platform === 'win32' ? 'javac.exe' : 'javac') : 'javac';
@@ -96,5 +101,26 @@ else {
   results.push(['java', javaRun.ok && javaRun.out === 'ok' ? 'LULUS' : 'GAGAL', javaRun.out]);
 }
 
+// Dart: jalankan program kecil yang mengimpor hasil generator
+const dartDir = join(out, '_dart');
+rmSync(dartDir, { recursive: true, force: true });
+mkdirSync(dartDir, { recursive: true });
+writeFileSync(join(dartDir, 'check.dart'), `import '../regions.dart';
+
+void main() => print('\${provinces.length} \${regencies.length}');
+`, 'utf8');
+record('dart', runMaybeBat(dartExe, ['run', '_dart/check.dart'], out), `${expectProv} ${expectReg}`);
+
+// SQL: muat ke SQLite di memori dengan foreign key aktif
+record('sql', run(sqliteExe, ['-bail', ':memory:',
+  'PRAGMA foreign_keys=ON;', '.read regions.sql', '.read districts.sql',
+  "SELECT (SELECT count(*) FROM provinces) || ' ' || (SELECT count(*) FROM regencies) || ' ' || (SELECT count(*) FROM districts);",
+], out), `${expectProv} ${expectReg} ${districts.length}`);
+
+// Kecamatan: JSON dan CSV
+const dj = JSON.parse(readFileSync(join(out, 'districts.min.json'), 'utf8'));
+const csvRows = readFileSync(join(out, 'districts.csv'), 'utf8').trim().split(/\r?\n/).length - 1;
+record('kecamatan json+csv', { ok: true, out: `${dj.districts.length} ${csvRows}` }, `${districts.length} ${districts.length}`);
+
 console.log(results.map(([k, s, msg]) => `${s.padEnd(5)} ${k}${msg ? ' -> ' + msg : ''}`).join('\n'));
-if (results.some(([, s]) => s === 'GAGAL')) process.exit(1);
+if (results.some(([, s]) => s === 'GAGAL' || (strict && s === 'SKIP'))) process.exit(1);

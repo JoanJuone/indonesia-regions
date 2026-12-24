@@ -208,7 +208,7 @@ INSERT INTO regencies (code, province_code, name, type) VALUES ('2171', '21', 'K
 INSERT INTO regencies (code, province_code, name, type) VALUES ('2172', '21', 'Kota Tanjung Pinang', 'kota');
 INSERT INTO regencies (code, province_code, name, type) VALUES ('3101', '31', 'Kabupaten Administrasi Kepulauan Seribu', 'kabupaten');
 INSERT INTO regencies (code, province_code, name, type) VALUES ('3171', '31', 'Kota Administrasi Jakarta Pusat', 'kota');
-INSERT INTO regencies (code, province_code, name, type) VALUES ('3172', '31', 'Kota Administrasi Jakarta Utara ', 'kota');
+INSERT INTO regencies (code, province_code, name, type) VALUES ('3172', '31', 'Kota Administrasi Jakarta Utara', 'kota');
 INSERT INTO regencies (code, province_code, name, type) VALUES ('3173', '31', 'Kota Administrasi Jakarta Barat', 'kota');
 INSERT INTO regencies (code, province_code, name, type) VALUES ('3174', '31', 'Kota Administrasi Jakarta Selatan', 'kota');
 INSERT INTO regencies (code, province_code, name, type) VALUES ('3175', '31', 'Kota Administrasi Jakarta Timur', 'kota');

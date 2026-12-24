@@ -214,7 +214,7 @@ var Regencies = map[string]Regency{
 	"2172": {Name: "Kota Tanjung Pinang", Province: "21", Type: "kota"},
 	"3101": {Name: "Kabupaten Administrasi Kepulauan Seribu", Province: "31", Type: "kabupaten"},
 	"3171": {Name: "Kota Administrasi Jakarta Pusat", Province: "31", Type: "kota"},
-	"3172": {Name: "Kota Administrasi Jakarta Utara ", Province: "31", Type: "kota"},
+	"3172": {Name: "Kota Administrasi Jakarta Utara", Province: "31", Type: "kota"},
 	"3173": {Name: "Kota Administrasi Jakarta Barat", Province: "31", Type: "kota"},
 	"3174": {Name: "Kota Administrasi Jakarta Selatan", Province: "31", Type: "kota"},
 	"3175": {Name: "Kota Administrasi Jakarta Timur", Province: "31", Type: "kota"},
